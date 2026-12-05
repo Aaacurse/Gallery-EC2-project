@@ -25,7 +25,7 @@ async function loadPhotos() {
 
             // Image preview
             const img = document.createElement("img");
-            img.src = `/photos/${encodedPath}`;
+            img.src = `/thumbnails/${encodedPath}`;
             img.alt = photo;
             img.loading = "lazy";
 

@@ -3,7 +3,7 @@ from pathlib import Path
 import zipfile
 import io
 
-from services.photo_service import (get_all_photos,PHOTO_DIR,ALLOWED_EXTENSIONS,get_all_photos_paths)
+from services.photo_service import (get_all_photos,PHOTO_DIR,ALLOWED_EXTENSIONS,get_all_photos_paths,get_thumbnail_path)
 
 photo_bp=Blueprint("photos",__name__)
 
@@ -72,4 +72,16 @@ def download_all():
         as_attachment=True,
         download_name="photo_gallery.zip"
     )
-            
+
+@photo_bp.route("/thumbnails/<path:filename>")
+def thumbnail_photo(filename):
+    try:
+        thumbnail_path = get_thumbnail_path(filename)
+    except (ValueError, FileNotFoundError):
+        abort(404)
+
+    return send_file(
+        thumbnail_path,
+        mimetype="image/webp",
+        conditional=True
+    )
