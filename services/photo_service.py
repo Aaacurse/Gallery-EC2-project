@@ -49,7 +49,7 @@ def get_thumbnail_path(filename):
     
     if(
         not thumbnail_path.exists()
-        or original_path.stat().st.time >thumbnail_path.stat().st.time  
+        or original_path.stat().st_mtime >thumbnail_path.stat().st_mtime  
     ):
         with Image.open(original_path) as image:
             image= ImageOps.exif_transpose(image)
