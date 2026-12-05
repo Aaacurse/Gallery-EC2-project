@@ -33,28 +33,34 @@ def get_all_photos_paths():
     
 THUMBNAIL_DIR=PHOTO_DIR.parent/f"{PHOTO_DIR.name}_thumbnails"
 
+
 def get_thumbnail_path(filename):
-    original_path=(PHOTO_DIR/filename).resolve()
-    
-    if not original_path.is_relative_to(PHOTO_DIR):
-        raise ValueError("Invalid File Path")
-    
+    original_path = (PHOTO_DIR / filename).resolve()
+
+    if not original_path.is_relative_to(PHOTO_DIR.resolve()):
+        raise ValueError("Invalid file path")
+
     if not original_path.is_file():
         raise FileNotFoundError(filename)
-    
-    thumbnail_path=THUMBNAIL_DIR/filename
-    thumbnail_path= thumbnail_path.with_suffix(".webp")
-    
-    thumbnail_path.parent.mkdir(parents=True,exist_ok=True)
-    
-    if(
+
+    relative_path = original_path.relative_to(PHOTO_DIR.resolve())
+
+    thumbnail_path = (THUMBNAIL_DIR / relative_path).with_suffix(".webp")
+
+    thumbnail_path.parent.mkdir(parents=True, exist_ok=True)
+
+    if (
         not thumbnail_path.exists()
-        or original_path.stat().st_mtime >thumbnail_path.stat().st_mtime  
+        or original_path.stat().st_mtime > thumbnail_path.stat().st_mtime
     ):
         with Image.open(original_path) as image:
-            image= ImageOps.exif_transpose(image)
-            image.thumbnail((400,400))
-            
-            image.save(thumbnail_path,"WEBP",quality=70,method=4)
-            
-        return thumbnail_path
+            image = ImageOps.exif_transpose(image)
+            image.thumbnail((400, 400))
+
+            image.save(
+                thumbnail_path,
+                "WEBP",
+                quality=70,
+                method=4
+            )
+    return thumbnail_path
