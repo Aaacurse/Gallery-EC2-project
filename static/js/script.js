@@ -5,6 +5,7 @@ async function loadPhotos() {
 
     try {
         const response = await fetch("/api/photos");
+        if (response.status === 401) { window.location.href = "/login"; return; }
 
         if (!response.ok) {
             throw new Error("Could not fetch photos");
